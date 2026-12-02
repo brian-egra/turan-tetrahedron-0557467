@@ -1,0 +1,1167 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdfcreator={},
+  pdfproducer={}
+]{hyperref}
+
+\hypersetup{
+  pdftitle={Second-Order Blowup Cones, Higher-Order Degree Stationarity, and Deterministic Interval Dichotomy for Turan's Tetrahedron Problem},
+  pdfauthor={Brian Daley}
+}
+
+\raggedbottom
+\newcommand{\us}{\_\allowbreak}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\numberwithin{equation}{section}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\Hom}{\mathrm{Hom}^+}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Var}{\mathrm{Var}_2}
+\newcommand{\DS}{\mathrm{DS}_4}
+\newcommand{\IndSub}{\mathrm{IndSub}}
+\newcommand{\av}[2]{\mathopen{[\![}#1\mathclose{]\!]}_{#2}}
+\newcommand{\Kfour}{K_4^{(3)}}
+\newcommand{\Kthree}{K_3^{(3)}}
+\newcommand{\Cfour}{\vec{C}_4}
+
+\title[Blowup Cones and Interval Dichotomy for Tur\'an's Tetrahedron Problem]{%
+  Second-Order Blowup Cones, Higher-Order Degree Stationarity, and
+  Deterministic Interval Dichotomy for Tur\'an's Tetrahedron Problem:
+  \texorpdfstring{$\pi(\Kfour) < 0.557467$}{pi(K\_4\textasciicircum(3)) < 0.557467}}
+
+\author{Brian Daley}
+\address{Egra}
+\email{brian@egra.ai}
+\date{December 2026}
+
+\subjclass[2020]{Primary 05C65, 05C35; Secondary 90C22, 68V20}
+\keywords{Hypergraph Tur\'an density, tetrahedron, flag algebras, degree stationarity,
+second-order blowup cones, semidefinite programming, exact rational certification}
+
+\begin{document}
+
+\begin{abstract}
+We establish the sharpest upper bound on the Tur\'an density of the complete
+$3$-uniform hypergraph on $4$ vertices (the tetrahedron $\Kfour$) with a publicly
+available exact-rational certificate known to us as of December~1, 2026:
+\[
+  \pi(\Kfour) \;\le\; \frac{624362834107994791}{1120000000000000000}
+  \;\approx\; 0.5574668162 \;<\; 0.557467.
+\]
+Relative to Jeong, Park, Im, Lee, and Yang (\texttt{arXiv:2609.27495v2}, Oct.~2, 2026:
+$\frac{14993367693127837}{26880000000000000} \approx 0.557789$), this reduces the
+remaining gap to Tur\'an's conjectured value $5/9$ by strictly more than $14.424\%$
+(a factor exceeding $1.1685\times$); relative to the subsequent interval-arithmetic
+bound $0.557522$ of Lidick\'y and Volec (\texttt{arXiv:2610.33850}, Oct.\ 2026,
+Table~2), it reduces the remaining gap by strictly more than $2.806\%$ ($\approx 2.81\%$).
+(Table~2 of Lidick\'y--Volec also cites an unpublished 2025 private communication of
+Fujisawa, Kiem, Pokutta, and Spiegel reporting $0.55733$, for which no public
+certificate is available as of December~1, 2026.)
+
+Because exponentially many non-isomorphic $\Kfour$-free constructions attain density
+$5/9$, every constraint entering a valid upper bound must hold universally across all
+extremal hypergraph limits. Going beyond the $32$ ordinary $7$-vertex flag-algebra
+blocks and the single scalar stationarity identity $S = 3(\rho^2 - \av{d^2}{1}) = 0$,
+we deploy four universal variational and logical mechanisms:
+(i)~all $7$ exact four-vertex free degree-stationarity equalities ($\DS$, exact rank $5$,
+requiring no prior density interval);
+(ii)~all $126$ five-vertex interval degree-stationarity inequalities ($\cF_5^1$);
+(iii)~four second-order blowup variational positive semidefinite cones
+($\Var^{\tau_4}$, dimensions $64, 56, 50, 45$), established via an elementary cubic
+symmetrization identity valid for every extremal limit without uniqueness or finite-blowup
+assumptions; and
+(iv)~a deterministic interval dichotomy that shrinks the $\cF_5^1$ interval width
+by $5.8\times$ without probabilistic subsampling or circularity.
+Computationally, we solve the resulting $36$-block $7$-vertex semidefinite program
+across all $1{,}295{,}600$ $\Kfour$-free $7$-vertex models using a hybrid
+subspace-PSD plus full-spectrum rank-$1$ eigenvector bank, an OpenMP-tiled BLAS3
+Schur-complement engine, and a Cauchy--Schwarz $s=5$ diagonal-orbit shield covering
+all $4{,}822$ flag orbits in $3{,}589$ models.
+
+We maintain an explicit separation of verification layers. A standalone,
+zero-dependency Lean~4 formalization (tested on v4.35.0; $32$ theorems, zero
+\texttt{sorry}, zero \texttt{native\us decide}, zero \texttt{Classical.choice})
+certifies the finite constructions ($T_3, B_6$), universal preservation theorems,
+algebraic soundness lemmas (taking stationarity, scalar variational positivity,
+expectation signs, and step implications as explicit hypotheses), and exact rational
+comparisons, while the real-limit flag-algebra arguments live in this manuscript.
+All four exact integer certificates are verified with zero floating-point arithmetic in
+the certified bounds: Step~0 (bundled Gram factors over the C++-generated $964$-model
+$6$-vertex table) is verified exhaustively in pure Python standard-library \texttt{int}
+arithmetic, while Steps~1--3 (over all $1{,}295{,}600$ $7$-vertex models) are verified in
+exact $128$-bit C++ integer arithmetic and independently cross-checked on $329$ sampled
+models per step ($987$ bit-for-bit assertions across Steps~1--3) by a zero-index-table
+pure-$S_7$ brute-force auditor that also performs exact $256$-bit integer density-$5/9$
+litmus checks and an exhaustive $31{,}588{,}352$-extension catalog completeness audit.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+For a $3$-uniform hypergraph ($3$-graph) $F$, the extremal number $\mathrm{ex}(n, F)$
+denotes the maximum number of triples in an $F$-free $3$-graph on $n$ vertices. By an
+averaging theorem of Katona, Nemetz, and Simonovits \cite{KatonaNemetzSimonovits1964},
+the ratio $\mathrm{ex}(n, F)/\binom{n}{3}$ is non-increasing in $n$ and therefore
+converges to the \emph{Tur\'an density}
+\[
+  \pi(F) \;=\; \lim_{n \to \infty} \frac{\mathrm{ex}(n, F)}{\binom{n}{3}}.
+\]
+Determining $\pi(\Kfour)$ for the tetrahedron $\Kfour$ (the complete $3$-graph on $4$
+vertices) is one of the oldest and most celebrated open problems in extremal
+combinatorics. In 1941, Tur\'an \cite{Turan1941,Turan1961} constructed a balanced
+three-part $\Kfour$-free $3$-graph of asymptotic density $5/9 = 0.555555\dots$ and
+conjectured that $\pi(\Kfour) = 5/9$. Erd\H{o}s \cite{Erdos1981} popularized the
+problem (Erd\H{o}s Problem~\#500) and offered a \$500 prize for determining
+$\pi(K_\ell^{(k)})$ for any single pair $\ell > k \ge 3$ (and \$1{,}000 for all pairs);
+see Keevash \cite{Keevash2011} for a comprehensive survey.
+
+Despite more than eight decades of effort, Tur\'an's conjecture remains open. Early
+analytic upper bounds progressed from Tur\'an's $2/3$ through Sidorenko
+\cite{Sidorenko1982}, de~Caen \cite{deCaen1988} (a cubic-root bound
+$\approx 0.6213116123$, so $\pi(\Kfour) < 0.621312$), and
+Chung--Lu \cite{ChungLu1999} ($\pi(\Kfour) \le \frac{3+\sqrt{17}}{12} \approx 0.5936$).
+Razborov's theory of flag algebras \cite{Razborov2007} transformed the problem:
+using $6$-vertex semidefinite programming ($964$ $\Kfour$-free models), Razborov
+\cite{Razborov2010} reported a numerical upper bound of $\pi(\Kfour) \le 0.561666$
+(with exact verification at $n=6$ credited to Baber and Talbot in \cite{Jeong2026}),
+and Baber \cite{Baber2012} refined the $6$-vertex framework to $\pi(\Kfour) \le 0.5615$
+(further sharpened at $n=6$/local extensions to $0.561465$ in \cite{Bitterlemma2026}).
+Recently, Jeong, Park, Im, Lee, and Yang \cite{Jeong2026} achieved a major breakthrough
+by scaling flag algebras to $n = 7$ ($1{,}295{,}600$ $\Kfour$-free models) together with
+the single scalar degree-stationarity identity $S = 3(\rho^2 - \av{d^2}{1}) = 0$,
+obtaining $\pi(\Kfour) \le \frac{312372062889819}{560000000000000} < 0.557808$ in
+version~1 (September~23, 2026) and
+\[
+  \pi(\Kfour) \;\le\; \frac{14993367693127837}{26880000000000000}
+  \;\approx\; 0.557788976679
+\]
+in version~2 (\texttt{arXiv:2609.27495v2}, October~2, 2026), accompanied by a full
+Lean~4 formal verification of their certificate. Shortly thereafter, Lidick\'y and Volec
+\cite{LidickyVolec2026} (\texttt{arXiv:2610.33850}, October 2026, Table~2) reported an
+interval-arithmetic verified $7$-vertex bound of $\pi(\Kfour) \le 0.557522$ with
+publicly available verification files. Table~2 (and Ref.~30) of
+\cite{LidickyVolec2026} also notes an unpublished 2025 private communication of
+Fujisawa, Kiem, Pokutta, and Spiegel \cite{Fujisawa2025} reporting $0.55733$, for which
+no public certificate is available as of December~1, 2026.
+
+In this paper we establish the sharpest upper bound on $\pi(\Kfour)$ with a publicly
+available exact-rational certificate known to us as of December~1, 2026, exploiting
+universal first- and second-order blowup variational structure coupled with a
+deterministic interval dichotomy.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+The Tur\'an density of the tetrahedron $\Kfour$ satisfies the unconditional exact
+rational upper bound
+\begin{equation}\label{eq:main_bound}
+  \pi(\Kfour) \;\le\; \frac{624362834107994791}{1120000000000000000}
+  \;\approx\; 0.5574668161678525 \;<\; 0.557467.
+\end{equation}
+Let $U_{\mathrm{JPILY}} = \frac{14993367693127837}{26880000000000000}$ denote the bound
+of Jeong et al.~\cite{Jeong2026}, $U_{\mathrm{LV}} = \frac{557522}{1000000}$ the
+publicly verified bound displayed in Table~2 of Lidick\'y--Volec
+\cite{LidickyVolec2026}, and $U_3 = \frac{624362834107994791}{1120000000000000000}$.
+Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $U_{\mathrm{JPILY}} - U_3 > \frac{322}{10^6}$ (specifically
+        $U_{\mathrm{JPILY}} - U_3 \approx 0.0003221605$), and relative to $5/9$ the
+        remaining gap is reduced by strictly more than $14.424\%$ (a factor exceeding
+        $1.1685\times$):
+        \[
+          \frac{U_{\mathrm{JPILY}} - U_3}{U_{\mathrm{JPILY}} - 5/9}
+          \;>\; \frac{14424}{100000} \quad (\approx 14.42453\%),
+          \qquad
+          \frac{U_{\mathrm{JPILY}} - 5/9}{U_3 - 5/9}
+          \;>\; \frac{11685}{10000} \quad (\approx 1.16856\times);
+        \]
+  \item relative to the displayed Lidick\'y--Volec bound $U_{\mathrm{LV}} = 0.557522$,
+        $U_{\mathrm{LV}} - U_3 \approx 0.0000551838$, reducing the remaining gap to
+        $5/9$ by strictly more than $2.806\%$ ($\approx 2.81\%$):
+        \[
+          \frac{U_{\mathrm{LV}} - U_3}{U_{\mathrm{LV}} - 5/9}
+          \;>\; \frac{2806}{100000} \quad (\approx 2.80628\%).
+        \]
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:progression} summarizes the historical progression together with our
+self-contained $4$-step zero-circularity certification chain.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical upper bounds for $\pi(\Kfour)$ and our $4$-step exact rational chain.}
+\label{tab:progression}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Milestone & Method / Interval & Exact Rational & Decimal & Gap to $5/9$ & vs.\ \cite{Jeong2026} \\
+\midrule
+Tur\'an (1941) \cite{Turan1941} & Lower bound ($T_3, B_6, \dots$) & $5/9$ & $0.555555556$ & $0$ & --- \\
+Chung--Lu (1999) \cite{ChungLu1999} & Analytic & $(3+\sqrt{17})/12$ & $0.593592135$ & $0.03803658$ & --- \\
+Razborov (2010) \cite{Razborov2010} & $n=6$ FA (numerical) & --- & $0.561666000$ & $0.00611044$ & --- \\
+Baber (2012) \cite{Baber2012} & $n=6$ flag algebras & --- & $0.561500000$ & $0.00594444$ & --- \\
+\texttt{bitterlemma} \cite{Bitterlemma2026} & Flag algebras & --- & $0.561465000$ & $0.00590944$ & --- \\
+Jeong et al.\ \cite{Jeong2026} & $n=7$ FA + $S=0$ (v2, Lean) & $\frac{14993367693127837}{26880000000000000}$ & $0.557788977$ & $0.00223342$ & baseline \\
+Lidick\'y--Volec \cite{LidickyVolec2026} & $n=7$ FA (Table~2, interval) & --- & $0.557522000$ & $0.00196644$ & $11.954\%$ \\
+Fujisawa et al.\ \cite{Fujisawa2025} & Priv.\ comm.\ (unpub., no cert) & --- & $0.55733\phantom{0000}$ & $0.00177\phantom{444}$ & (private) \\
+\midrule
+\textbf{Step 0} (ours) & Uncond.\ $n=6$ SOS & $\frac{4212493463587}{7500000000000}$ & $0.561665795$ & $0.00611024$ & $< \frac{5617}{10000}$ \\[2pt]
+\textbf{Step 1} (ours) & $n=7$ Picard $[\frac{5}{9}, \frac{5617}{10000}]$ & $\frac{55843612995987}{100000000000000}$ & $0.558436130$ & $0.00288057$ & $< \frac{11169}{20000}$ \\[2pt]
+\textbf{Step 2} (ours) & $n=7$ Hybrid $[\frac{5}{9}, \frac{11169}{20000}]$ & $\frac{668991487934407471}{1200000000000000000}$ & $0.557492907$ & $0.00193735$ & $13.256\%$ \\[2pt]
+\textbf{Step 3} (ours) & $n=7$ Dichot.\ $[\frac{557}{1000}, \frac{1115}{2000}]$ & $\frac{624362834107994791}{1120000000000000000}$ & $\mathbf{0.557466816}$ & $\mathbf{0.00191126}$ & $\mathbf{14.425\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why Non-Uniqueness Governs the Problem}\label{subsec:nonunique}
+Unlike Tur\'an's graph theorem or hypergraph problems with a unique extremal structure,
+the tetrahedron problem admits an exponentially rich family of non-isomorphic
+$\Kfour$-free $3$-graphs of density $5/9$, discovered by Kostochka \cite{Kostochka1982},
+Brown \cite{Brown1983}, and Fon-der-Flaass \cite{FonDerFlaass1988}. In particular,
+while Tur\'an's $T_3$ forbids the $4$-vertex $1$-edge $3$-graph $E_1$ ($p_4(E_1; T_3) = 0$),
+Brown--Kostochka's $6$-part construction $B_6$ has exact density $5/9$ yet satisfies
+$p_4(E_1; B_6) = 1/36 > 0$. Consequently, any valid strengthening of the $7$-vertex
+flag-algebra relaxation must rely exclusively on \emph{universal} variational properties
+satisfied by \emph{all} extremal $\Kfour$-free limits simultaneously.
+
+Our proof combines four such universal mechanisms:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Weapon 1A ($\DS$ --- Four-Vertex Free Degree-Stationarity):} All $7$
+        one-vertex-rooted flags $F \in \cF_4^1$ yield exact linear identities
+        $\phi(\av{F \cdot (\rho - d)}{1}) = 0$ (exact rank $5$ across $\cM_7$, since
+        splitting by whether the $3$ non-root vertices span an edge yields two
+        independent zero-sum groups) directly expressible at $n=7$ with \emph{zero
+        dependence on $\rho$}.
+  \item \textbf{Weapon 1B ($\cF_5^1$ --- Five-Vertex Interval Degree-Stationarity):} All
+        $63$ one-vertex-rooted flags $F \in \cF_5^1$ yield $126$ exact linear
+        inequalities $\rho_{\mathrm{lo}}\phi(\av{F}{1}) \le \phi(\av{F \cdot d}{1})
+        \le \rho_{\mathrm{hi}}\phi(\av{F}{1})$ whenever $\rho \in [\rho_{\mathrm{lo}},
+        \rho_{\mathrm{hi}}]$. In our Step~2 and Step~3 certificates, all $63/63$ lower
+        multipliers $z_{\mathrm{lo}}$ and all $63/63$ upper multipliers $z_{\mathrm{hi}}$
+        are strictly active.
+  \item \textbf{Weapon 2 ($\Var^{\tau_4}$ --- Second-Order Blowup Variational PSD Cones):}
+        For each of the $4$ $\Kfour$-free $4$-vertex types $\tau \in \cM_4$, universal
+        vertex cloning yields a second-order blowup PSD matrix inequality
+        $\rho M_\tau(\phi) - C_\tau(\phi) \succeq 0$ (dimensions $64, 56, 50, 45$).
+        Since $M_\tau(\phi) \succeq 0$, monotonicity gives
+        $\rho_{\mathrm{hi}} M_\tau(\phi) - C_\tau(\phi) \succeq 0$ for any certified
+        upper bound $\rho \le \rho_{\mathrm{hi}}$. In Step~3, $108$ PSD factor
+        directions across all four $\Var^{\tau_4}$ cones fire nontrivially.
+  \item \textbf{Weapon 3 (Deterministic Interval Dichotomy):} Once Step~2 certifies
+        $\pi(\Kfour) \le \frac{1115}{2000} = 0.55750$ unconditionally, certifying the
+        implication $\pi(\Kfour) \in [\frac{557}{1000}, \frac{1115}{2000}] \implies
+        \pi(\Kfour) \le U_3$ unconditionally proves
+        $\pi(\Kfour) \le \max(\frac{557}{1000}, U_3) = U_3$. This shrinks the
+        $\cF_5^1$ interval width by $5.8\times$ ($0.00289 \to 0.00050$) with zero
+        probabilistic subsampling and zero circularity.
+\end{enumerate}
+
+\subsection{Verification Architecture and Explicit Scope}\label{subsec:scope}
+Because computer-assisted extremal combinatorics demands complete transparency regarding
+which claims are machine-checked inside a proof assistant and which are checked by
+standalone exact arithmetic code, we explicitly separate our verification stack into
+two layers:
+\begin{itemize}
+  \item \textbf{Layer 1 --- Standalone Core Lean~4.35.0 Formalization ($32$ theorems):}
+        The file \texttt{lean/\allowbreak TuranTetrahedron2026.lean} compiles from scratch
+        with zero Mathlib, zero external libraries, zero \texttt{sorry}, zero
+        \texttt{native\us decide}, and zero \texttt{Classical.choice} ($13/32$ zero-axiom;
+        all $32/32$ strictly within $\{\texttt{propext}, \texttt{Quot.sound}\}$). It
+        formally verifies the finite constructions $T_3$ and $B_6$ and their
+        non-uniqueness (\texttt{T1}--\texttt{T12}), universal cloning, induced-subgraph
+        preservation, and the universal Fon-der-Flaass theorem (\texttt{T13}--\texttt{T15}),
+        exact bilinear Gram-matrix SOS positivity (\texttt{T16}), algebraic soundness
+        lemmas for $\DS$, $\cF_5^1$, cubic odd-order cancellation and $\Var$ monotonicity,
+        finite simplex-weighted inequalities, Picard bootstrapping, and deterministic
+        interval dichotomy (\texttt{T17a}--\texttt{T22}), and all exact rational chain,
+        gap-reduction, scaling, and $S_7 = 5040$ combinatorial denominator identities
+        (\texttt{T23}--\texttt{T30}). Explicitly, \texttt{T17a}--\texttt{T17b} assume
+        degree stationarity as a hypothesis, \texttt{T18} proves cubic symmetrization
+        unconditionally and takes the scalar variational inequality as a hypothesis for
+        monotonicity, \texttt{T19} takes the weighted expectation signs as hypotheses, and
+        \texttt{T29} chains supplied step implications for a scaled integer variable; the
+        real-limit flag-algebra continuum proofs (Theorems~\ref{thm:degstat}
+        and~\ref{thm:var2}) live in this manuscript rather than in Lean.
+  \item \textbf{Layer 2 --- Zero-Float Exact Rational Finite-Model Verifiers and
+        Pure-$S_7$ Hostile Auditor (\texttt{verifier/}):} Bundles all four exact
+        integer certificates (\texttt{verifier/certs/step0\us exact.bin.xz} through
+        \texttt{step3\us exact.bin.xz}, totaling $8.4\,\mathrm{MB}$). Step~0 is
+        verified exhaustively across all $964$ $6$-vertex models (using the
+        C++-generated table from \texttt{lab\_n6.cpp}) in pure Python standard-library
+        \texttt{int} arithmetic with no SDP solver. Steps~1--3 are verified
+        exhaustively across all $1{,}295{,}600$ $7$-vertex models in exact $128$-bit
+        C++ integer arithmetic (\texttt{certify\_k4\_n7\_exact.cpp},
+        $\approx 1.1\,\mathrm{s}$ per step; its certified maximum is integer-only,
+        and it also prints an auxiliary floating-point $5/9$-litmus check with
+        $10^{-11}$ tolerance). Steps~1--3 are independently cross-checked by a
+        zero-index-table pure-$S_7$ ($5{,}040$-permutation) brute-force auditor
+        (\texttt{hostile\_audit\_n7.cpp}) asserting bit-for-bit equality on $329$
+        sampled models per step ($987$ assertions across Steps~1--3), performing
+        exact zero-float $256$-bit integer density-$5/9$ litmus decisions, and
+        running an exhaustive race-free $964 \times 2^{15} = 31{,}588{,}352$-extension
+        catalog completeness proof. All checks in the C++ and Python verification
+        executables and wrapper scripts use unconditional runtime guards that cannot be
+        disabled by \texttt{-DNDEBUG} or \texttt{PYTHONOPTIMIZE=1}.
+\end{itemize}
+We emphasize that, in contrast to Jeong et al.~\cite{Jeong2026} (whose Lean~4
+development checks their finite-model inequalities directly inside Lean), our Lean~4.35.0
+file does \emph{not} formalize the real-limit flag-algebra continuum or iterate over the
+$964$ $6$-vertex and $1{,}295{,}600$ $7$-vertex models; those components live in
+Sections~\ref{sec:weapons}--\ref{sec:chain} and Layer~2 above.
+
+\section{Non-Uniqueness of Density-\texorpdfstring{$5/9$}{5/9} Constructions, Fon-der-Flaass Families, and the \texorpdfstring{$5/9$}{5/9} Litmus Suite}\label{sec:constructions}
+
+Let $V$ be any set and let $A : V \times V \to \{0, 1\}$ be an \emph{asymmetric}
+oriented graph (no loops and no antiparallel arcs: $A(u,v)=1 \implies A(v,u)=0$).
+Following Fon-der-Flaass \cite{FonDerFlaass1988}, define a symmetric $3$-graph
+predicate $E_A : V^3 \to \{0, 1\}$ as follows: for $a,b,c \in V$, let
+\[
+  o_a = A(a,b)+A(a,c),\qquad o_b = A(b,a)+A(b,c),\qquad o_c = A(c,a)+A(c,b),
+\]
+and set $E_A(a,b,c) = 1$ if and only if
+\begin{equation}\label{eq:fdf}
+  o_a + o_b + o_c \ge 2 \qquad\text{and}\qquad \max(o_a, o_b, o_c) \le 1.
+\end{equation}
+In words, $\{a,b,c\}$ is an edge of $E_A$ iff the induced oriented subgraph on
+$\{a,b,c\}$ is either a directed $3$-cycle (3 arcs, each out-degree $1$) or a directed
+$2$-edge path/in-star with no vertex of out-degree $2$ (2 arcs: either $a \to b \to c$
+or $a \to c \leftarrow b$). Note that \eqref{eq:fdf} also assigns edges on repeated
+arguments $a=b\neq c$ whenever $A(a,c)=1$ (giving $o_a=o_b=1, o_c=0$), which
+automatically encodes the blowup edges with two vertices in one part and one in
+the next.
+
+\begin{theorem}[Universal Fon-der-Flaass Theorem \cite{FonDerFlaass1988}; Lean \texttt{T15}]\label{thm:fdf}
+Let $A : V \times V \to \{0,1\}$ be any asymmetric oriented graph on an arbitrary vertex
+set $V$. If $A$ contains no induced directed $4$-cycle $\Cfour$ (that is, no quadruple
+$x,y,z,w \in V$ with $A(x,y)=A(y,z)=A(z,w)=A(w,x)=1$ and no diagonal arcs between
+$\{x,z\}$ or $\{y,w\}$), then $E_A$ is strictly $\Kfour$-free on all $4$-tuples
+$(a,b,c,d) \in V^4$.
+\end{theorem}
+
+\begin{proof}
+Fix any $a,b,c,d \in V$. Since $A$ is asymmetric, each of the $6$ unordered pairs in
+$\{a,b,c,d\}$ takes one of $3$ states (no arc, forward arc, or backward arc), yielding
+$3^6 = 729$ finite orientation configurations. Exhaustive finite verification (checked
+by kernel reduction in Lean~4.35.0 via \texttt{fdf\_fin3\_case\_check}) shows that
+whenever all four triples $(a,b,c)$, $(a,b,d)$, $(a,c,d)$, and $(b,c,d)$ satisfy
+\eqref{eq:fdf}, one of the $6$ cyclic orderings of $\{a,b,c,d\}$ forms an induced
+directed $4$-cycle $\Cfour$ with both diagonals absent, contradicting the hypothesis.
+\end{proof}
+
+Applying Theorem~\ref{thm:fdf} to two concrete oriented graphs immediately demonstrates
+the strict non-uniqueness of density-$5/9$ $\Kfour$-free limits (which would be
+distinct globally extremal limits if Tur\'an's conjecture holds).
+
+\begin{definition}[$T_3$ and Brown--Kostochka $B_6$]\label{def:t3b6}
+\begin{enumerate}[label=(\roman*)]
+  \item Let $A_{T_3}$ on $\ZZ/3\ZZ$ be the oriented $3$-cycle $0 \to 1 \to 2 \to 0$,
+        and set $T_3 := E_{A_{T_3}}$.
+  \item Let $A_{B_6}$ on $\{0,1,2,3,4,5\}$ partition vertices into three cyclic groups
+        $g(u) = \lfloor u/2 \rfloor \in \ZZ/3\ZZ$ with sub-index $s(u) = u \bmod 2 \in \{0,1\}$.
+        Between consecutive groups $g \to (g+1) \bmod 3$, orient all pairs forward
+        \emph{except} the single Ferrers corner $(s=0, s'=0)$, which is reversed:
+        $(g,0) \leftarrow (g+1,0)$. Set $B_6 := E_{A_{B_6}}$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Strict Non-Uniqueness and Exact $\Var$ Kernels; Lean \texttt{T1}--\texttt{T12}]\label{prop:t3b6}
+Both $T_3$ and $B_6$ are symmetric, strictly $\Kfour$-free on all blowup tuples
+($3^4 = 81$ and $6^4 = 1296$ quadruples respectively), have exact ordered edge density
+$15/27 = 120/216 = 5/9$, and are exactly degree-regular with every part having degree
+$5/9$ ($5/9$ in $T_3$ and $20/36$ in $B_6$). However:
+\begin{enumerate}[label=(\alph*)]
+  \item The $4$-vertex $1$-edge density satisfies $p_4(E_1; T_3) = 0/81 = 0$ whereas
+        $p_4(E_1; B_6) = 36/1296 = 1/36 > 0$; thus $T_3$ and $B_6$ define distinct
+        $5/9$ homomorphism limits (and hence distinct globally extremal limits if
+        Tur\'an's conjecture $\pi(\Kfour) = 5/9$ holds).
+  \item In $T_3$, the scaled second-order blowup matrix $9(\frac{5}{9} M - C)$ satisfies
+        \[
+          3(f_0^2 + f_1^2 + f_2^2) - (f_0+f_1+f_2)^2
+          \;=\; (f_0 - f_1)^2 + (f_0 - f_2)^2 + (f_1 - f_2)^2 \;\ge\; 0.
+        \]
+  \item In $B_6$, the unnormalized codegree $c_{B_6}(a,b) = |\{c \in \ZZ/6\ZZ :
+        B_6(a,b,c)=1\}|$ is an exact $6 \times 6$ circulant depending only on
+        $d = (b-a) \bmod 6$: $c_{B_6}(a,b) = 2$ if $d=0$, $3$ if $d \in \{1,5\}$, and
+        $4$ if $d \in \{2,3,4\}$. Consequently, $W_{ij} = 10 - 3 c_{B_6}(i,j)$ is the
+        circulant $[4, 1, -2, -2, -2, 1]$ and admits the exact $9$-term integer
+        sum-of-squares decomposition
+        \begin{equation}\label{eq:b6_sos}
+          \sum_{i,j \in \ZZ/6\ZZ} W_{ij} f_i f_j
+          \;=\; \sum_{i=0}^{5} (f_i - f_{i+2})^2
+              + \sum_{i=0}^{2} (f_i + f_{i+1} - f_{i+3} - f_{i+4})^2
+          \;\ge\; 0
+        \end{equation}
+        (indices modulo $6$), confirming $\frac{5}{9} M_{B_6} - C_{B_6} \succeq 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Symmetry, $\Kfour$-freeness, edge counts, degrees, $p_4(E_1)$ counts, and the circulant
+codegree table follow by finite evaluation on $\mathrm{Fin}\,3$ and $\mathrm{Fin}\,6$,
+and both sum-of-squares identities follow by expanding the squares over $\ZZ$ (all
+formally verified in Lean~4.35.0 as \texttt{T1}--\texttt{T12}).
+\end{proof}
+
+\begin{remark}[The $14$-Construction $5/9$ Litmus Suite]\label{rem:litmus}
+Replacing the single corner reversal in $B_6$ by arbitrary $2K_2$-free nested Ferrers
+diagrams (e.g., reversing $(a,b)$ whenever $a+b < T$ across each cyclic interface
+$V_i \to V_{i+1}$ with $m$ sub-parts per group) avoids induced $\Cfour$'s by
+Theorem~\ref{thm:fdf}. In contrast, reversing two vertex-disjoint cross-part arcs that
+form an induced $2K_2$ of reversed edges within the same bipartite interface
+$V_i \to V_{i+1}$ (so the two unreversed cross-arcs between those four vertices complete
+a directed $4$-cycle with no diagonals inside $V_i$ or $V_{i+1}$) creates an induced
+$\Cfour$ and produces a $\Kfour$ immediately. We assembled a litmus suite
+(\texttt{verifier/litmus\_59.json}) of $14$ strictly $\Kfour$-free exact-$5/9$
+parameterizations spanning $T_3$, $B_6$ with non-uniform weights
+$\alpha \in \{0.1, 0.25, 0.4, 0.5\}$, Kostochka $9$-, $12$-, and $15$-part Ferrers
+constructions (uniform and weighted), and $9$-part Fon-der-Flaass variants, with
+$p_4(E_1)$ ranging from $0$ ($T_3$) to $0.035556$ (\texttt{Kostochka15}). Six of these
+constructions ($T_3$, $B_6$ at $\alpha \in \{0.5, 0.25, 0.1\}$, and two $9$-part
+Kostochka models) are projected exactly into all $1{,}295{,}600$ $7$-vertex models via
+multinomial multiset enumeration ($\binom{9+7-1}{7} = 6{,}435$ multisets instead of
+$9^7 = 4{,}782{,}969$ tuples) and audited against every certificate: any sound
+certificate valid at density $5/9$ must evaluate to $\ge 5/9$ on every single
+construction simultaneously (for Step~3, whose raw certificate assumes
+$\rho \ge 557/1000$, we audit the shifted evaluation $L|_{5/9}$ obtained by adding back
+the nonnegative lower-endpoint shift
+$(\rho_{\mathrm{lo}} - 5/9)\sum_f z_{\mathrm{lo},f}\flat_f(H)$, as detailed in
+Section~\ref{subsec:hostile}).
+\end{remark}
+
+\section{Universal First- and Second-Order Blowup Variational Inequalities}\label{sec:weapons}
+
+We now prove from first principles that all three variational constraint families used
+in our $7$-vertex certificates---$\DS$, $\cF_5^1$, and $\Var^{\tau_4}$---hold for
+\emph{every} extremal $\Kfour$-free flag-algebra homomorphism $\phi \in \Hom(\cA^0, \RR)$
+with $\phi(\Kthree) = \rho := \pi(\Kfour)$. We follow standard flag-algebra notation
+\cite{Razborov2007}: for a type $\sigma$ on $s$ labeled vertices, $\cF_\ell^\sigma$
+denotes the set of $\Kfour$-free $\sigma$-flags on $\ell$ vertices, $\cM_n = \cF_n^0$
+denotes the set of unlabelled $\Kfour$-free $n$-vertex models, and $\av{\cdot}{\sigma}$
+is the unlabeling (averaging) operator. In particular, $d \in \cF_3^1$ is the unique
+$1$-flag consisting of a single edge containing the root vertex.
+
+\begin{lemma}[Universal Blowup Density Bound; Lean \texttt{T13}]\label{lem:cloning}
+Let $G$ be any finite simple $\Kfour$-free $3$-graph on $N$ vertices, with symmetric
+adjacency tensor $E_G : V(G)^3 \to \{0,1\}$ vanishing on triples with repeated vertices.
+Then for any cloning map $\varphi : W \to V(G)$, the pulled-back $3$-graph
+$E_{\mathrm{blow}}(x,y,z) := E_G(\varphi(x), \varphi(y), \varphi(z))$ is $\Kfour$-free.
+Consequently, for every probability distribution $w = (w_x)_{x \in V(G)} \in \Delta_{N-1}$
+($w_x \ge 0$, $\sum_x w_x = 1$), the blowup density satisfies
+\begin{equation}\label{eq:blowup_bound}
+  d_G(w) \;:=\; \sum_{x,y,z \in V(G)} E_G(x,y,z)\, w_x w_y w_z \;\le\; \pi(\Kfour).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $E_{\mathrm{blow}}$ contained a $\Kfour$ on $(a,b,c,d) \in W^4$, then
+$(\varphi(a), \varphi(b), \varphi(c), \varphi(d))$ would form a $\Kfour$ in $E_G$
+(formally verified in Lean~4.35.0 as \texttt{T13\_universal\_cloning\_preserves\_K4\_free}),
+impossible because $G$ is simple and $\Kfour$-free. Taking finite blowups on $M$ vertices
+with part sizes $\lfloor w_x M \rfloor$ yields simple $\Kfour$-free $3$-graphs whose
+edge density converges to $6 \sum_{\{x,y,z\} \in E(G)} w_x w_y w_z = d_G(w)$ as
+$M \to \infty$, proving $d_G(w) \le \pi(\Kfour)$.
+\end{proof}
+
+\subsection{First-Order Degree Stationarity: \texorpdfstring{$\DS$}{DS4} and \texorpdfstring{$\cF_5^1$}{F\textasciicircum 1\_5}}\label{subsec:degstat}
+
+\begin{theorem}[Universal First-Order Degree Stationarity; Lean \texttt{T17a}, \texttt{T17b}]\label{thm:degstat}
+Let $\phi \in \Hom(\cA^0, \RR)$ be any extremal $\Kfour$-free flag-algebra homomorphism,
+with $\phi(\Kthree) = \rho = \pi(\Kfour)$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $\phi(\av{(\rho - d)^2}{1}) = 0$, and hence for every $k \ge 1$ and every
+        $1$-flag $F \in \cF_k^1$,
+        \begin{equation}\label{eq:degstat_exact}
+          \phi(\av{F \cdot d}{1}) \;=\; \rho\,\phi(\av{F}{1}).
+        \end{equation}
+  \item \textbf{(Weapon 1A --- $\DS$, exact free equalities at $n=7$):} For each of the
+        $7$ flags $F \in \cF_4^1$, writing $p = (p_0, \dots, p_6)$ for a uniformly random
+        permutation in $S_7$,
+        \begin{equation}\label{eq:ds4}
+          \phi\big(\mathrm{DS}_4(F)\big)
+          \;:=\; \EE_{H \sim \phi}\!\left[
+            \EE_{p \in S_7}\Big[
+              \mathbf{1}\big[(p_0; p_1, p_2, p_3) \cong F\big]
+              \big(e_H(p_4, p_5, p_6) - e_H(p_0, p_4, p_5)\big)
+            \Big]
+          \right] \;=\; 0.
+        \end{equation}
+        Moreover, partitioning $\cF_4^1$ into the $4$ flags whose $3$ non-root vertices
+        do not span an edge and the $3$ flags whose $3$ non-root vertices span an edge,
+        each group separately sums to $0$ identically on every $7$-vertex model $H$;
+        conversely, the integer $\DS$ count matrix across $\cM_7$ has exact rank $5$
+        (for example, the $5 \times 5$ minor on models $h \in \{1, 2, 3, 6, 7\}$ and
+        canonical flag indices $\{0, 1, 2, 4, 5\}$ has determinant $-6{,}048$). Thus
+        $\DS$ imposes $5$ linearly independent free equalities with no $\rho$-dependence
+        (while retaining all $7$ valid equalities in the certificate leaves soundness
+        unaffected).
+  \item \textbf{(Weapon 1B --- $\cF_5^1$, interval inequalities at $n=7$):} Whenever
+        $\rho_{\mathrm{lo}} \le \rho \le \rho_{\mathrm{hi}}$, for each of the $63$
+        flags $F \in \cF_5^1$ and any nonnegative multipliers
+        $z_{\mathrm{lo}}(F), z_{\mathrm{hi}}(F) \ge 0$,
+        \begin{equation}\label{eq:f15}
+          z_{\mathrm{lo}}(F)\,\phi\big(\av{F \cdot d}{1} - \rho_{\mathrm{lo}}\av{F}{1}\big)
+          + z_{\mathrm{hi}}(F)\,\phi\big(\rho_{\mathrm{hi}}\av{F}{1} - \av{F \cdot d}{1}\big)
+          \;\ge\; 0.
+        \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $(G_n)$ be a sequence of simple $\Kfour$-free $3$-graphs on $N_n \to \infty$ vertices
+converging to $\phi$, so $d(G_n) \to \rho$. For any bounded vertex function
+$f : V(G_n) \to [-B, B]$ with mean $\bar f = \frac{1}{N_n}\sum_x f(x)$ and any
+$|\varepsilon| < \frac{1}{2(B+1)}$, the weights
+$w_x(\varepsilon) = \frac{1 + \varepsilon f(x)}{N_n(1 + \varepsilon \bar f)}$ lie in
+$\Delta_{N_n - 1}$. Applying Lemma~\ref{lem:cloning} and multiplying
+$\rho - d_{G_n}(w(\varepsilon)) \ge 0$ by $(1 + \varepsilon \bar f)^3 > 0$ yields the
+cubic polynomial inequality
+\begin{equation}\label{eq:cubic_poly}
+  P(\varepsilon) \;:=\;
+  \rho(1 + \varepsilon \bar f)^3
+  - \frac{1}{N_n^3}\sum_{x,y,z \in V(G_n)} E_{G_n}(x,y,z)
+    (1 + \varepsilon f(x))(1 + \varepsilon f(y))(1 + \varepsilon f(z))
+  \;\ge\; 0.
+\end{equation}
+Writing $P(\varepsilon) = A_0(G_n) + 3\varepsilon A_1(G_n, f) + 3\varepsilon^2
+A_2(G_n, f) + \varepsilon^3 A_3(G_n, f)$, we have $A_0(G_n) = \rho - d(G_n) + O(1/N_n)
+\to 0$ and
+\[
+  A_1(G_n, f) \;=\; \frac{1}{N_n}\sum_{x \in V(G_n)} f(x)\big(\rho - \tilde d_{G_n}(x)\big),
+  \qquad \tilde d_{G_n}(x) := \frac{1}{N_n^2}\sum_{y,z} E_{G_n}(x,y,z).
+\]
+Choosing $f(x) = \tilde d_{G_n}(x) - \rho$ (so $|f(x)| \le 1$) and letting $n \to \infty$
+at fixed small $\varepsilon > 0$ yields
+$3\varepsilon \lim_{n \to \infty} A_1(G_n, f) + O(\varepsilon^2) \ge 0$. Since
+$\lim_{n \to \infty} A_1(G_n, \tilde d - \rho) = -\phi(\av{(\rho - d)^2}{1}) \le 0$,
+dividing by $\varepsilon \to 0^+$ forces $\phi(\av{(\rho - d)^2}{1}) = 0$.
+By Cauchy--Schwarz in $\cA^1$, for every $F \in \cF_k^1$,
+$|\phi(\av{F \cdot (\rho - d)}{1})| \le \sqrt{\phi(\av{F^2}{1})\,\phi(\av{(\rho - d)^2}{1})} = 0$,
+proving \eqref{eq:degstat_exact}.
+
+For~(b), when $F \in \cF_4^1$, the $4$-set $\{p_0, p_1, p_2, p_3\}$ and the $3$-set
+$\{p_4, p_5, p_6\}$ are disjoint inside $[7]$, so by multiplicativity of unlabelled
+flag-algebra homomorphisms \cite{Razborov2007},
+$\EE[\mathbf{1}[(p_0; p_1,p_2,p_3) \cong F]\, e(p_4,p_5,p_6)] = \phi(\av{F}{1})\,\phi(\Kthree)
+= \rho\,\phi(\av{F}{1})$, while
+$\EE[\mathbf{1}[(p_0; p_1,p_2,p_3) \cong F]\, e(p_0,p_4,p_5)] = \phi(\av{F \cdot d}{1})$
+since the two subgraphs overlap only at the root $p_0$. Subtracting gives \eqref{eq:ds4}.
+Partitioning $\cF_4^1 = \cF_{4,0}^1 \sqcup \cF_{4,1}^1$ by the indicator
+$e_H(p_1, p_2, p_3) \in \{0, 1\}$ on the three non-root vertices
+($|\cF_{4,0}^1| = 4$ with $0,1,2,3$ edges at $p_0$, and $|\cF_{4,1}^1| = 3$ with
+$0,1,2$ edges at $p_0$ by $\Kfour$-freeness), note that conditional on the $3$-subset
+$\{p_1, p_2, p_3\}$, the remaining four vertices $\{p_0, p_4, p_5, p_6\}$ are uniformly
+permuted in $S_7$, so $e_H(p_4, p_5, p_6)$ and $e_H(p_0, p_4, p_5)$ have identical
+conditional means. Hence $\sum_{F \in \cF_{4,\epsilon}^1} \mathrm{DS}_4(F)(H) = 0$
+identically on every $H \in \cM_7$ for each $\epsilon \in \{0,1\}$, bounding the rank
+above by $7 - 2 = 5$; the explicit $5 \times 5$ minor with determinant $-6{,}048$
+on models $h \in \{1,2,3,6,7\}$ and columns $\{0,1,2,4,5\}$ establishes exact rank $5$.
+
+For~(c), for $F \in \cF_5^1$ we have $\phi(\av{F}{1}) \ge 0$, so
+$\phi(\av{F \cdot d}{1}) = \rho\,\phi(\av{F}{1})$ implies
+$\phi(\av{F \cdot d}{1} - \rho_{\mathrm{lo}}\av{F}{1}) = (\rho - \rho_{\mathrm{lo}})
+\phi(\av{F}{1}) \ge 0$ and
+$\phi(\rho_{\mathrm{hi}}\av{F}{1} - \av{F \cdot d}{1}) = (\rho_{\mathrm{hi}} - \rho)
+\phi(\av{F}{1}) \ge 0$, proving \eqref{eq:f15} (cf.\ Lean \texttt{T17a}, \texttt{T17b}).
+\end{proof}
+
+\subsection{Second-Order Blowup Variational PSD Cones (\texorpdfstring{$\Var^{\tau_4}$}{Var2\_t4})}\label{subsec:var2}
+
+Crucially, because $3$-uniform hypergraph blowup density is \emph{cubic} in the weight
+perturbation $\varepsilon$, symmetrizing \eqref{eq:cubic_poly} at $+\delta$ and $-\delta$
+eliminates the first- and third-order terms \emph{identically} with zero fourth-order
+remainder. This yields an elementary, completely general proof of four large second-order
+PSD cones at $n = 7$.
+
+For each of the $4$ $\Kfour$-free $4$-vertex types $\tau \in \cM_4$ (with $0, 1, 2, 3$
+edges; $|\cF_5^\tau| = 64, 56, 50, 45$ respectively), define two symmetric
+$|\cF_5^\tau| \times |\cF_5^\tau|$ matrices $M_\tau(H)$ and $C_\tau(H)$ on a $7$-vertex
+model $H$ by averaging over all $7! = 5{,}040$ permutations $p \in S_7$:
+\begin{align}
+  M_\tau(H)_{f,g} &\;:=\; \EE_{p \in S_7}\Big[
+    \mathbf{1}[p_{0..3} \cong \tau]\,
+    \mathbf{1}[\theta_{p_{0..3}}(p_4) = f]\,
+    \mathbf{1}[\theta_{p_{0..3}}(p_5) = g]
+  \Big], \label{eq:Mtau} \\
+  C_\tau(H)_{f,g} &\;:=\; \EE_{p \in S_7}\Big[
+    \mathbf{1}[p_{0..3} \cong \tau]\,
+    \mathbf{1}[\theta_{p_{0..3}}(p_4) = f]\,
+    \mathbf{1}[\theta_{p_{0..3}}(p_5) = g]\,
+    e_H(p_4, p_5, p_6)
+  \Big], \label{eq:Ctau}
+\end{align}
+where $\theta_{p_{0..3}}(w) \in \cF_5^\tau$ denotes the $\tau$-flag induced on
+$(p_0, p_1, p_2, p_3; w)$. Set $M_\tau(\phi) := \EE_{H \sim \phi}[M_\tau(H)]$ and
+$C_\tau(\phi) := \EE_{H \sim \phi}[C_\tau(H)]$.
+
+\begin{theorem}[Universal Second-Order Blowup PSD Cones; Lean \texttt{T18}]\label{thm:var2}
+Let $\phi \in \Hom(\cA^0, \RR)$ be any extremal $\Kfour$-free homomorphism with
+$\phi(\Kthree) = \rho = \pi(\Kfour)$, and let $\tau \in \cM_4$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $M_\tau(\phi) \succeq 0$ and $\rho M_\tau(\phi) - C_\tau(\phi) \succeq 0$;
+  \item for any certified upper bound $\rho_{\mathrm{hi}} \ge \rho$ and any PSD matrix
+        $Q_\tau \succeq 0$,
+        \begin{equation}\label{eq:var2_cone}
+          \rho_{\mathrm{hi}} M_\tau(\phi) - C_\tau(\phi) \;\succeq\; 0
+          \qquad\text{and}\qquad
+          \Tr\!\big(Q_\tau(\rho_{\mathrm{hi}} M_\tau(\phi) - C_\tau(\phi))\big) \;\ge\; 0.
+        \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $(G_n)$ be any simple $\Kfour$-free sequence on $N_n \to \infty$ vertices converging
+to $\phi$, and fix any vector $a \in \RR^{|\cF_5^\tau|}$ with $B := \|a\|_\infty$. Set
+$\delta := \frac{1}{2(B+1)} > 0$. For each injective $4$-tuple
+$\mathbf{u} = (u_0, u_1, u_2, u_3)$ in $G_n$ inducing $\tau$, define
+$f_{\mathbf{u}} : V(G_n) \to [-B, B]$ by $f_{\mathbf{u}}(x) := a_{\theta_{\mathbf{u}}(x)}$
+for $x \notin \{u_0, u_1, u_2, u_3\}$ and $f_{\mathbf{u}}(x) := 0$ for
+$x \in \{u_0, u_1, u_2, u_3\}$. Then $1 \pm \delta f_{\mathbf{u}}(x) > 1/2 > 0$ for all
+$x$ and $1 \pm \delta \bar f_{\mathbf{u}} > 1/2 > 0$, so both signs $\varepsilon = +\delta$
+and $\varepsilon = -\delta$ yield valid probability distributions in \eqref{eq:cubic_poly}.
+
+Symmetrizing \eqref{eq:cubic_poly} at $\varepsilon = +\delta$ and $\varepsilon = -\delta$
+cancels the $\delta^1$ and $\delta^3$ terms identically (Lean~\texttt{T18}):
+\[
+  0 \;\le\; \frac{P_{\mathbf{u}}(+\delta) + P_{\mathbf{u}}(-\delta)}{2}
+  \;=\; A_0(G_n) + 3\delta^2 A_2(G_n, \mathbf{u}).
+\]
+By symmetry of $E_{G_n}(x,y,z)$ in $(x,y,z)$, the three quadratic cross-terms
+$f(x)f(y) + f(x)f(z) + f(y)f(z)$ have identical sums, giving
+\begin{align*}
+  A_2(G_n, \mathbf{u})
+  &\;=\; \rho \bar f_{\mathbf{u}}^2 - \frac{1}{N_n^3}\sum_{x,y,z \in V(G_n)}
+        E_{G_n}(x,y,z)\, f_{\mathbf{u}}(x) f_{\mathbf{u}}(y) \\
+  &\;=\; \frac{1}{N_n^3}\sum_{x,y,z \in V(G_n)}
+        \big(\rho - E_{G_n}(x,y,z)\big)\, f_{\mathbf{u}}(x) f_{\mathbf{u}}(y).
+\end{align*}
+Multiplying $A_0(G_n) + 3\delta^2 A_2(G_n, \mathbf{u}) \ge 0$ by
+$\mathbf{1}[\mathbf{u} \cong \tau]$ and averaging over all $(N_n)_4$ injective
+$4$-tuples $\mathbf{u}$ in $G_n$, the degenerate terms where $(x,y,z)$ fail to be
+pairwise distinct and disjoint from $\mathbf{u}$ have total fraction $O(1/N_n)$ and
+bounded summands $O(B^2)$. Therefore,
+\[
+  \PP_{\mathbf{u}}[\mathbf{u} \cong \tau]\, A_0(G_n)
+  + 3\delta^2\Big(a^T (\rho M_\tau(G_n) - C_\tau(G_n)) a + O(B^2/N_n)\Big)
+  \;\ge\; 0.
+\]
+Letting $n \to \infty$ at fixed $\delta > 0$, we have $A_0(G_n) = \rho - d(G_n) +
+O(1/N_n) \to 0$ and $O(B^2/N_n) \to 0$. Dividing by $3\delta^2 > 0$ gives
+$a^T (\rho M_\tau(\phi) - C_\tau(\phi)) a \ge 0$. Likewise,
+$a^T M_\tau(G_n) a = \EE_{\mathbf{u}}[\mathbf{1}[\mathbf{u} \cong \tau]\,\bar f_{\mathbf{u}}^2]
++ O(B^2/N_n)$, so $a^T M_\tau(\phi) a \ge 0$, proving $M_\tau(\phi) \succeq 0$.
+Finally, if $\rho_{\mathrm{hi}} \ge \rho$, then
+$\rho_{\mathrm{hi}} M_\tau(\phi) - C_\tau(\phi) = (\rho M_\tau(\phi) - C_\tau(\phi))
++ (\rho_{\mathrm{hi}} - \rho) M_\tau(\phi) \succeq 0$ as a sum of two PSD matrices,
+and $\Tr(Q_\tau (\rho_{\mathrm{hi}} M_\tau(\phi) - C_\tau(\phi))) \ge 0$ whenever
+$Q_\tau \succeq 0$.
+\end{proof}
+
+\begin{remark}[Numerical Probe of $t = 4$ Induced-Subgraph Cuts]\label{rem:indsub}
+Because restricting a $\Kfour$-free $3$-graph to any subset remains $\Kfour$-free
+(Lean~\texttt{T14}), one can also test induced-subgraph ($\IndSub$) inequalities on
+$4$-vertex templates ($t=4$). During exploratory solver design, the included heuristic
+diagnostic script (\texttt{probe\us primal\us weapons.cpp}, which runs $40$
+coordinate-vector starts with $30$ projected gradient updates each on
+simplex-normalized weights $w \in \Delta_{d_\tau - 1}$ for each of the four $t=4$
+templates) was run on an archived converged Step~2 primal distribution (not bundled in
+this release, since primal iterates play no role in dual certification) and observed a
+largest violation $E(w) - e(y) M(w) \le 2.5 \times 10^{-8}$ among the tested iterates.
+This local heuristic diagnostic does not establish a global maximum over the simplex
+nor a general dominance theorem; it merely motivated omitting $t=4$ $\IndSub$ cuts
+from our $n=7$ certificates in favor of $\Var^{\tau_4}$ and $\cF_5^1$.
+\end{remark}
+
+\section{Zero-Circularity Picard Bootstrapping and Deterministic Interval Dichotomy}\label{sec:chain}
+
+Because both $\cF_5^1$ (Theorem~\ref{thm:degstat}(c)) and $\Var^{\tau_4}$
+(Theorem~\ref{thm:var2}(b)) depend on a known density interval
+$\pi(\Kfour) \in [\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$, tightening the interval
+improves the achievable upper bound. To keep the proof $100\%$ self-contained and free
+of circularity, we bootstrap from an unconditional plain $n=6$ SOS certificate (Step~0)
+and conclude with a deterministic interval dichotomy (Step~3).
+
+\begin{proposition}[Deterministic Interval Dichotomy; Lean \texttt{T21}, \texttt{T21b}]\label{prop:dichotomy}
+Suppose $\pi \le \rho_{\mathrm{hi}}$ holds unconditionally, and suppose a certificate
+establishes the conditional implication
+\[
+  \big(\rho_{\mathrm{lo}} \le \pi \le \rho_{\mathrm{hi}}\big) \;\implies\; \pi \le U.
+\]
+Then unconditionally $\pi \le \max(\rho_{\mathrm{lo}}, U)$. In particular, if
+$U < \rho_{\mathrm{lo}}$, then $\pi < \rho_{\mathrm{lo}}$ unconditionally; and if
+$\rho_{\mathrm{lo}} \le U$, then $\pi \le U$ unconditionally.
+\end{proposition}
+
+\begin{proof}
+Either $\pi < \rho_{\mathrm{lo}}$, in which case $\pi \le \rho_{\mathrm{lo}} \le
+\max(\rho_{\mathrm{lo}}, U)$, or $\rho_{\mathrm{lo}} \le \pi$, in which case
+$\rho_{\mathrm{lo}} \le \pi \le \rho_{\mathrm{hi}}$ holds and the certificate yields
+$\pi \le U \le \max(\rho_{\mathrm{lo}}, U)$.
+\end{proof}
+
+Notice that Proposition~\ref{prop:dichotomy} requires no probabilistic subsampling and
+no external lower-bound assumption beyond the order trichotomy on $\RR$ (and over $\QQ$
+or scaled $\ZZ$ it is constructive, requiring zero \texttt{Classical.choice}; cf.\ Lean
+\texttt{T21b}).
+
+\begin{theorem}[Zero-Circularity $4$-Step Master Chain; Lean \texttt{T20}, \texttt{T22}, \texttt{T29}]\label{thm:chain}
+Assume the lower bound $5/9 \le \pi(\Kfour)$ (Theorem~\ref{thm:fdf} and
+Proposition~\ref{prop:t3b6}) together with the four exact rational certificates:
+\begin{enumerate}[label=\textbf{Step \arabic*.},start=0,leftmargin=*]
+  \item \emph{Unconditional plain $n=6$ SOS ($964$ models):}
+        $\pi(\Kfour) \le u_0 := \frac{4212493463587}{7500000000000} < \frac{5617}{10000} =: h_0$.
+  \item \emph{$n=7$ Picard step on $[5/9, h_0]$ ($1{,}295{,}600$ models):}
+        $5/9 \le \pi(\Kfour) \le h_0 \implies \pi(\Kfour) \le u_1 := \frac{55843612995987}{100000000000000} < \frac{11169}{20000} =: h_1$.
+  \item \emph{$n=7$ Hybrid step on $[5/9, h_1]$ ($1{,}295{,}600$ models):}
+        $5/9 \le \pi(\Kfour) \le h_1 \implies \pi(\Kfour) \le u_2 := \frac{668991487934407471}{1200000000000000000} < \frac{1115}{2000} =: h_2$.
+  \item \emph{$n=7$ Deterministic Interval Dichotomy on $[t_3, h_2]$ with $t_3 := \frac{557}{1000}$:}
+        $t_3 \le \pi(\Kfour) \le h_2 \implies \pi(\Kfour) \le u_3 := \frac{624362834107994791}{1120000000000000000}$.
+\end{enumerate}
+Since $t_3 < u_3$, it follows unconditionally that $\pi(\Kfour) \le u_3$.
+\end{theorem}
+
+\begin{proof}
+Step~0 gives $\pi(\Kfour) \le h_0$ unconditionally; combining with $5/9 \le \pi(\Kfour)$
+triggers Step~1 ($\pi(\Kfour) \le h_1$), which triggers Step~2 ($\pi(\Kfour) \le h_2$).
+Applying Proposition~\ref{prop:dichotomy} to Step~3 yields
+$\pi(\Kfour) \le \max(t_3, u_3) = u_3$ since $t_3 = 0.557 < 0.5574668\dots = u_3$.
+Scaling all rationals by the exact common denominator
+$D_M = 151{,}200{,}000{,}000{,}000{,}000{,}000$, Lean~4.35.0 formally verifies the
+resulting scaled integer implication (with the four step bounds supplied as explicit
+hypotheses) as \texttt{T29\us concrete\us 4step\us master\us theorem}.
+\end{proof}
+
+Observe that moving from Step~2 ($[5/9,\allowbreak 11169/20000]$, width $0.0028944$) to
+Step~3 ($[557/1000,\allowbreak 1115/2000]$, width $0.0005000$) narrows the $\cF_5^1$ interval
+width by a factor of $5.79\times$, shaving an additional $0.00002609$ off the upper bound
+($0.55749291 \to 0.55746682$) at the same vertex order $n = 7$.
+
+\section{Flag-Algebra SDP Formulation and Algorithmic Architecture at \texorpdfstring{$n = 7$}{n = 7}}\label{sec:sdp}
+
+\subsection{The \texorpdfstring{$36$}{36}-Block \texorpdfstring{$7$}{7}-Vertex Flag-Algebra System}\label{subsec:blocks}
+
+For $n = 3, 4, 5, 6, 7$, the numbers of non-isomorphic $\Kfour$-free $3$-graphs are
+$|\cM_3|=2$, $|\cM_4|=4$, $|\cM_5|=23$, $|\cM_6|=964$, and $|\cM_7|=1{,}295{,}600$.
+Our $n=7$ dual relaxation comprises $36$ positive semidefinite blocks ($32$ ordinary
+Cauchy--Schwarz flag-algebra blocks plus our $4$ second-order $\Var^{\tau_4}$ cones),
+totaling $15{,}970$ flag indices, together with $7$ free $\DS$ multipliers $\tau_4 \in \RR^7$
+and $126$ nonnegative $\cF_5^1$ multipliers $z_{\mathrm{lo}}, z_{\mathrm{hi}} \in \RR_{\ge 0}^{63}$.
+(We set the scalar Jeong--Razborov multiplier $\tau_S = 0$ identically, since $\DS$
+strictly subsumes degree-stationarity at $n = 7$.)
+
+\begin{table}[htbp]
+\centering
+\caption{All $36$ PSD blocks and linear variational constraints of the $n=7$ dual certificate.}
+\label{tab:blocks}
+\footnotesize
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+Blocks & Family & $(s, \ell)$ & Types & Flag Dims $d_b$ & $\sum d_b$ & Denom & Step~3 Factors \\
+\midrule
+$0$--$5$ & Lifted $n=6$ ordinary & $(0,3),(2,4),(4,5)$ & $6$ & $2,11,64,56,50,45$ & $228$ & $5040$ & $113$ \\
+$6$ & Ordinary $s=1$ & $(1,4)$ & $1$ & $7$ & $7$ & $70$ & $7$ \\
+$7$--$8$ & Ordinary $s=3$ & $(3,5)$ & $2$ & $236, 191$ & $427$ & $630$ & $346$ \\
+$9$--$31$ & Ordinary $s=5$ & $(5,6)$ & $23$ & $483\text{--}1024$ & $15{,}093$ & $2520$ & $3{,}726$ \\
+$32$--$35$ & $\Var^{\tau_4}$ blowup cones & $(4,5)$ & $4$ & $64,56,50,45$ & $215$ & $2520 q_{\mathrm{hi}}$ & $108$ \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total PSD blocks}} & $\mathbf{36}$ & & $\mathbf{15{,}970}$ & & $\mathbf{4{,}300}$ \\
+\midrule
+Linear & $\DS$ free equalities & $(1,4)$ & $7$ & $5$ indep. & --- & $420$ & $6/7$ nonzero \\
+Linear & $\cF_5^1$ lower ($z_{\mathrm{lo}} \ge 0$) & $(1,5)$ & $63$ & --- & --- & $105 q_{\mathrm{lo}}$ & $63/63$ active \\
+Linear & $\cF_5^1$ upper ($z_{\mathrm{hi}} \ge 0$) & $(1,5)$ & $63$ & --- & --- & $105 q_{\mathrm{hi}}$ & $63/63$ active \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Given PSD matrices $Q_b \succeq 0$ ($b = 0,\dots,35$), $\tau_4 \in \RR^7$, and
+$z_{\mathrm{lo}}, z_{\mathrm{hi}} \in \RR_{\ge 0}^{63}$, define for every $7$-vertex
+model $H \in \cM_7$ the dual certificate evaluation
+\begin{align}
+  L(H) &\;:=\; e(H)
+  + \sum_{b=0}^{31} \Tr\big(Q_b A_b(H)\big)
+  + \sum_{\tau=0}^{3} \Tr\Big(Q_{32+\tau}\big(\rho_{\mathrm{hi}} M_\tau(H) - C_\tau(H)\big)\Big)
+  \nonumber \\
+  &\qquad
+  + \sum_{f=0}^{6} \tau_{4,f}\,\mathrm{DS}_4(f)(H)
+  + \sum_{f=0}^{62} \Big[
+      z_{\mathrm{lo},f}\big(d_f(H) - \rho_{\mathrm{lo}} \flat_f(H)\big)
+    + z_{\mathrm{hi},f}\big(\rho_{\mathrm{hi}} \flat_f(H) - d_f(H)\big)
+    \Big], \label{eq:master_lhs}
+\end{align}
+where $e(H) = |E(H)|/35$ is the edge density of $H$, $A_b(H)$ is the standard
+symmetrized Cauchy--Schwarz matrix for block $b$, and $\flat_f(H), d_f(H)$ are the
+densities of $\av{F_f}{1}$ and $\av{F_f \cdot d}{1}$ in $H$. By
+Theorems~\ref{thm:degstat} and~\ref{thm:var2} and standard flag-algebra Cauchy--Schwarz
+positivity (together with finite simplex linearity, Lean~\texttt{T19}), for any extremal
+limit $\phi$ with $\rho = \phi(\Kthree) \in [\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$:
+\[
+  \rho \;=\; \EE_{H \sim \phi}[e(H)] \;\le\; \EE_{H \sim \phi}[L(H)]
+  \;\le\; \max_{H \in \cM_7} L(H).
+\]
+
+\subsection{Hybrid Subspace-PSD + Full-Spectrum Rank-\texorpdfstring{$1$}{1} Eigenvector Bank}\label{subsec:hybrid}
+
+Directly solving the full $36$-block SDP over all $1{,}295{,}600$ constraints is
+infeasible because the $23$ $s=5$ blocks alone have dimensions up to $1024 \times 1024$
+($\approx 5.2 \times 10^6$ matrix entries). Conversely, pure rank-$1$ linear programming
+cutting-plane/column generation stalls on dense variational cuts and suffers slow dual
+simplex pivots, while a purely low-rank subspace SDP ($Q_b = U_b R_b U_b^T$ with
+$r_b \le 28$) saturates on all $s=5$ blocks and misses over $1{,}600$ weakly negative
+tail eigenvalues ($\lambda \in [-10^{-7}, -10^{-9}]$).
+
+We overcome both bottlenecks simultaneously with a \emph{Hybrid Subspace-PSD +
+Full-Spectrum Rank-$1$ Eigenvector Bank} parameterization
+(\texttt{run\_subspace\_sdp\_cg.py}, \texttt{write\_subspace\_sdp.cpp}):
+\begin{equation}\label{eq:hybrid_Q}
+  Q_b \;=\; U_b R_b U_b^T \;+\; \sum_{k:\, b_k = b} c_k v_k v_k^T \;\succeq\; 0,
+  \qquad R_b \in \mathbb{S}_+^{r_b}, \quad c_k \ge 0.
+\end{equation}
+Here $U_b \in \RR^{d_b \times r_b}$ is an adaptive orthonormal subspace ($r_b \le 44$
+for $s=3$, $r_b \le 24$ for $s=5$, $r_b \le 36$ for smaller blocks; $\sum_b r_b = 848$
+active rotating PSD dimensions in Step~3), while $\{v_k\}$ is a bank of up to $3{,}452$
+unit tail eigenvectors harvested from the full-spectrum eigendecompositions of the
+primal moment matrices $M_b(y)$ (threshold $\lambda < -10^{-9}$). Crucially, keeping the
+rotating core subspaces $U_b$ live alongside the frozen tail bank $\{v_k\}$ allows
+$R_b \succeq 0$ to rotate smoothly to absorb newly discovered violated models without
+losing objective value.
+
+Three numerical refinements proved essential for rapid, high-precision convergence:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Denominator-normalized trace regularization:} Because
+        $\sum_{f=0}^{62} \flat_f(H) = 105/105 = 1$ and
+        $\sum_{f=0}^{62} d_f(H) = 3|E(H)|/105 = e(H)$ identically on every $7$-vertex
+        model $H$, setting $Q_b = 0$, $\tau_4 = 0$, $z_{\mathrm{lo}} = 0$, and uniform
+        upper weights $z_{\mathrm{hi},f} = 1$ adds $\rho_{\mathrm{hi}} - e(H)$ to
+        $e(H)$ in \eqref{eq:master_lhs}, yielding the pointwise tautological identity
+        $L(H) = e(H) + (\rho_{\mathrm{hi}} - e(H)) = \rho_{\mathrm{hi}}$ across all
+        $H \in \cM_7$. (Nonnegativity of the added term $\rho_{\mathrm{hi}} - e(H)$
+        holds in extremal expectation, not pointwise on individual $7$-vertex models
+        such as the balanced $T_3$ blowup with part sizes $(3,2,2)$, where
+        $e(H) = 23/35 > \rho_{\mathrm{hi}}$.) Because raw $s=5$ and $\Var^{\tau_4}$
+        blocks carry denominator $2520$, unnormalized trace penalties pinned the solver
+        at this trivial solution $B = \rho_{\mathrm{hi}}$. Normalizing each block's
+        trace penalty by its exact flag-algebra denominator ($5040, 70, 630, 2520$)
+        alongside a $0.01\times$ $\ell_1$ penalty on $z$ eliminated tautology pinning
+        cleanly.
+  \item \textbf{Free-variable box stabilization:} Splitting unconstrained $\DS$
+        multipliers $\tau_{4,f} = \tau_{4,f}^+ - \tau_{4,f}^-$ without bounds introduces
+        an unbounded recession ray causing interior-point failure; adding inactive box
+        bounds $|\tau_{4,f}^{\pm}| \le 20$ restored interior-point convergence to
+        DIMACS error $\sim 10^{-9}$.
+  \item \textbf{OpenMP-tiled BLAS3 Schur-complement acceleration:} Standard CSDP~6.2.0
+        \cite{Borchers1999} computes the Schur complement $O_{ij} = \sum_b \Tr(Z_b^{-1}
+        A_{i,b} X_b A_{j,b})$ via scalar nested loops. Our drop-in replacement
+        \texttt{op\_o\_turbo.c} packs both dense \texttt{MATRIX} blocks ($r_b \le 80$)
+        and the large \texttt{DIAG} rank-$1$ bank into race-free OpenMP-tiled upper-triangular
+        BLAS3 \texttt{dgemm\_} calls while dynamically toggling OpenBLAS threading so
+        LAPACK \texttt{dpotrf\_} runs across all cores, accelerating each interior-point
+        iteration by $\sim 50\times$ (verified to $1.15 \times 10^{-18}$ primal
+        infeasibility on benchmark SDP \texttt{theta1.dat-s}).
+\end{enumerate}
+
+\subsection{The Cauchy--Schwarz \texorpdfstring{$s=5$}{s=5} Diagonal-Orbit Shield}\label{subsec:shield}
+
+In cutting-plane optimization over $1{,}295{,}600$ models with a working set $|W| \approx
+10^4$, an unexpected obstruction arises in the $23$ $s=5$ blocks: any rare $s=5$ flag
+$f$ whose $\Aut(\tau)$-orbit never appears on the diagonal $(f, f)$ of any model in $W$
+is unconstrained on the diagonal and can spike to $Q_b[f,f] > 1{,}800$, causing wild
+global violations ($U_{\mathrm{glob}} > 2.0$) on out-of-sample models containing $f$.
+
+Because $Q_b \succeq 0$, however, Cauchy--Schwarz guarantees
+\begin{equation}\label{eq:cs_shield}
+  \big|Q_b[f, g]\big| \;\le\; \sqrt{Q_b[f, f]\, Q_b[g, g]}
+\end{equation}
+for every pair of flags $(f,g)$. Bounding every diagonal entry $Q_b[f,f]$ therefore
+simultaneously bounds \emph{all} off-diagonal entries across the entire $15{,}093$-flag
+$s=5$ system. Partitioning the $15{,}093$ $s=5$ flags into their exact $4{,}822$
+$\Aut$-orbits across the $23$ $5$-vertex types, we computed a greedy set-cover of all
+$4{,}822$ diagonal orbits using just $3{,}589$ double-clone models (models in which two
+extensions of a $5$-vertex template realize the same flag $f$, placing weight directly on
+$Q_b[f,f]$). Pinning this $3{,}589$-model shield permanently inside $W$ reduced
+$\max_f Q_b[f,f]$ by $6\times$ on the very first round ($1{,}869.8 \to 306.1$) and
+collapsed global violations across all $1{,}295{,}600$ models monotonically
+$471 \to 66 \to 4 \to 1 \to 0$.
+
+\section{Zero-Float Exact Rational Certification, Pure-\texorpdfstring{$S_7$}{S\_7} Hostile Audit, and Lean~4.35.0 Formalization}\label{sec:verification}
+
+\subsection{Exact Integer Gram Rounding and \texorpdfstring{$128$}{128}-Bit Overflow Analysis}\label{subsec:exact}
+
+After each SDP step converges to zero global violations in floating point, we discard all
+floating-point optimality claims and construct a \emph{zero-float exact integer
+certificate} (\texttt{round\_and\_certify.py}, \texttt{certify\_k4\_n7\_exact.cpp}):
+\begin{enumerate}[label=(\arabic*)]
+  \item For each active block $b \in \{0, \dots, 35\}$, we take a compact SVD of the
+        floating-point factor matrix $R_b = U \operatorname{diag}(\Sigma) V^T$, retain
+        all singular values $\sigma_r > 10^{-9}\sigma_1$, and round each scaled row to
+        signed $64$-bit integers $F_b^{\mathrm{int}} = \operatorname{round}(M \Sigma V^T)
+        \in \ZZ^{k_b \times d_b}$ ($M = 10^7$ for Steps~1--2; $M = 2 \times 10^7$ for
+        Step~3).
+  \item The verifier forms every PSD matrix \emph{directly in exact $128$-bit integer
+        arithmetic} as the integer Gram matrix
+        \[
+          Q_b^{\mathrm{int}} \;=\; (F_b^{\mathrm{int}})^T F_b^{\mathrm{int}} \;\succeq\; 0,
+        \]
+        which is positive semidefinite \emph{by construction} (Lean~\texttt{T16}),
+        avoiding all floating-point eigenvalue checks.
+  \item Linear multipliers are rounded to exact integers scaled by $M^2$:
+        $\tau_{4,f}^{\mathrm{int}} = \operatorname{round}(M^2 \tau_{4,f})$,
+        $z_{\mathrm{lo},f}^{\mathrm{int}} = \max(0, \operatorname{round}(M^2 z_{\mathrm{lo},f}))$,
+        $z_{\mathrm{hi},f}^{\mathrm{int}} = \max(0, \operatorname{round}(M^2 z_{\mathrm{hi},f}))$,
+        with unconditional (\texttt{-DNDEBUG}-immune) runtime checks
+        $z_{\mathrm{lo},f}^{\mathrm{int}}, z_{\mathrm{hi},f}^{\mathrm{int}} \ge 0$.
+  \item For rational interval endpoints $\rho_{\mathrm{lo}} = p_{\mathrm{lo}}/q_{\mathrm{lo}}$
+        and $\rho_{\mathrm{hi}} = p_{\mathrm{hi}}/q_{\mathrm{hi}}$, define the exact
+        combinatorial common denominator
+        \[
+          D_{\mathrm{comb}} \;:=\; \operatorname{lcm}\big(5040,\; 105 q_{\mathrm{lo}},\;
+          2520 q_{\mathrm{hi}}\big),
+          \qquad D_{\mathrm{tot}} \;:=\; D_{\mathrm{comb}} M^2.
+        \]
+        Then for every model $H \in \cM_7$, the exact integer numerator
+        $N(H) := D_{\mathrm{tot}} L_{\mathrm{int}}(H) \in \ZZ$ is evaluated across all
+        $1{,}295{,}600$ models using purely exact \texttt{\_\_int128} integer operations
+        in $\approx 1.1\,\mathrm{s}$ (zero floating-point operations enter the certified
+        maximum; \texttt{certify\_k4\_n7\_exact.cpp} additionally prints an auxiliary
+        floating-point density-$5/9$ litmus check with $10^{-11}$ tolerance, while the
+        exact zero-float $256$-bit integer litmus decision lives in
+        \texttt{hostile\_audit\_n7.cpp}), returning the reduced exact rational
+        $\max_{H \in \cM_7} N(H) / D_{\mathrm{tot}}$.
+\end{enumerate}
+
+\begin{proposition}[Strict $128$-Bit Overflow Headroom for Model Evaluation]\label{prop:overflow}
+Across Steps~1, 2, and~3, every intermediate term, block accumulator, and final signed
+numerator in the per-model \texttt{\_\_int128} evaluation arithmetic of both
+\texttt{certify\_k4\_n7\_exact.cpp} and \texttt{hostile\_audit\_n7.cpp} (excluding the
+separate multi-word exact litmus expectation comparisons below) is strictly bounded in
+absolute value by
+\[
+  4{,}307{,}531{,}141{,}718{,}824{,}935{,}740{,}300 \;<\; 2^{81.84} \;<\; 2^{82},
+\]
+guaranteeing strictly more than $45.16$ bits (a factor exceeding $3.9 \times 10^{13}$)
+of headroom below the signed $128$-bit limit $2^{127} - 1 \approx 1.70 \times 10^{38}$.
+\end{proposition}
+
+\begin{proof}
+For each certificate, let $q_b := \max_i (Q_b^{\mathrm{int}})_{ii}$ denote the maximum
+exact integer Gram diagonal of block $b \in \{0,\dots,35\}$; by Cauchy--Schwarz,
+$|(Q_b^{\mathrm{int}})_{ij}| \le q_b$ for all $i,j$. Let $|\Aut(\tau_b)|$ denote the
+exact automorphism group order of the type of block $b$: $|\Aut(\tau_b)| = 24, 6, 4, 6$
+for the four $4$-vertex types ($b=2..5$ and $b=32..35$), $6, 6$ for the two $3$-vertex
+types ($b=7, 8$), and $2 \le |\Aut(\tau_b)| \le 120$ across the $23$ $5$-vertex types
+($b=9..31$). In \texttt{certify\_k4\_n7\_exact.cpp}, the combinatorial common denominator
+is $D_{\mathrm{comb}} = \operatorname{lcm}(5040, 105 q_{\mathrm{lo}}, 2520 q_{\mathrm{hi}})$,
+with largest integer block multiplier $m_{s_1} = D_{\mathrm{comb}}/70$ ($2{,}160{,}000$
+in Step~2). In \texttt{hostile\_audit\_n7.cpp}, the pure-$S_7$ denominator is
+$D_{\mathrm{bf}} = \operatorname{lcm}(5040 q_{\mathrm{lo}}, 5040 q_{\mathrm{hi}})$,
+which equals $6 D_{\mathrm{comb}}$ in Steps~1--2 and $2 D_{\mathrm{comb}}$ in Step~3.
+
+For any single $7$-vertex model $H \in \cM_7$, each $4$-subset hits exactly one
+$4$-vertex type $\tau \in \cM_4$ (contributing at most $2|\Aut(\tau)|$ permutations per
+$4$-subset inside a $6$-vertex deletion and $6|\Aut(\tau)|$ inside $\Var^{\tau_4}$),
+each $5$-subset hits exactly one $5$-vertex type $\tau \in \cM_5$ (contributing at most
+$2|\Aut(\tau)|$ permutations per $5$-subset, i.e., at most $42|\Aut(\tau)|$ across all
+$21$ $5$-subsets), and each linear term has total weight bounded by the corresponding
+combinatorial denominator. Summing the absolute worst-case bounds over \emph{all}
+accumulators (\texttt{edge}, \texttt{c6}, \texttt{s1}, \texttt{s3}, \texttt{s5},
+\texttt{var4}, \texttt{ds4}, \texttt{f15\_lo}, \texttt{f15\_hi}) using the exact
+certificate diagonals $q_b$ and multiplier maxima yields the uniform absolute ceilings:
+\begin{itemize}
+  \item \textbf{Step~1} ($M = 10^7$, $D_{\mathrm{comb}} = 75{,}600{,}000$,
+        $D_{\mathrm{bf}} = 453{,}600{,}000$, $\max_b q_b = 1.012 \times 10^{16}$):
+        fast certifier $\le 8.61 \times 10^{22} < 2^{76.2}$;
+        pure-$S_7$ auditor $\le 5.17 \times 10^{23} < 2^{78.8}$.
+  \item \textbf{Step~2} ($M = 10^7$, $D_{\mathrm{comb}} = 151{,}200{,}000$,
+        $D_{\mathrm{bf}} = 907{,}200{,}000$, $\max_b q_b = 2.790 \times 10^{16}$):
+        fast certifier $\le 7.18 \times 10^{23} < 2^{79.3}$ (dominant term
+        \texttt{s3} $\le 3.24 \times 10^{23}$, \texttt{s5} $\le 1.84 \times 10^{23}$);
+        pure-$S_7$ auditor $\le 4{,}307{,}531{,}141{,}718{,}824{,}935{,}740{,}300 < 2^{81.84}$
+        (dominant term \texttt{sum\_plain} $\le 3.98 \times 10^{24}$).
+  \item \textbf{Step~3} ($M = 2 \times 10^7$, $D_{\mathrm{comb}} = 5{,}040{,}000$,
+        $D_{\mathrm{bf}} = 10{,}080{,}000$, $\max_b q_b = 1.039 \times 10^{17}$):
+        fast certifier $\le 7.28 \times 10^{22} < 2^{76.0}$;
+        pure-$S_7$ auditor $\le 1.46 \times 10^{23} < 2^{77.0}$.
+\end{itemize}
+Since every partial accumulator is bounded in magnitude by the sum of absolute bounds
+of all terms, every signed \texttt{\_\_int128} operation in the model-evaluation loops
+of both verifiers stays strictly below $2^{82}$, leaving $> 45.16$ bits of headroom.
+Separately, the exact multinomial $5/9$-litmus comparisons in
+\texttt{hostile\_audit\_n7.cpp} multiply by $W^7$ (forming up to $113$-bit integers
+such as $5 \cdot 30^7 D_{\mathrm{bf}} M^2 \approx 9.92 \times 10^{33}$ for
+\texttt{Brown6\_a0.1} in Step~2) and are therefore executed in dedicated exact signed
+$256$-bit two's-complement arithmetic (\texttt{S256}), leaving $> 140$ bits of headroom.
+\end{proof}
+
+At $M = 2 \times 10^7$ in Step~3, the exact Gram rounding loss relative to the floating-point
+upper bound was only $1.33 \times 10^{-8}$. Table~\ref{tab:certs} summarizes all four
+bundled exact integer certificates (Step~0 is bundled as the $17\,\mathrm{KB}$ archive
+\texttt{verifier/certs/step0\_exact.bin.xz} and verified deterministically over the
+C++-generated $964$-model $6$-vertex table from \texttt{lab\_n6.cpp} using pure Python
+standard-library \texttt{int} arithmetic, requiring no SDP solver).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer certificate statistics across all four bundled steps.}
+\label{tab:certs}
+\footnotesize
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+Step & Interval $[\rho_{\mathrm{lo}}, \rho_{\mathrm{hi}}]$ & $M$ & Factors & $\DS$ / $\cF_5^1$ / $\Var$ & Argmax $h$ & Min $5/9$ Litmus & Time \\
+\midrule
+Step~0 & Uncond.\ ($n=6$, $964$ models) & $10^6$ & $228$ & plain SOS only & $23$ & $\ge 5/9$ & $0.4\,\mathrm{s}$ \\
+Step~1 & $[5/9,\; 5617/10000]$ & $10^7$ & $540$ & $5/7$;\; $19,18$;\; $2$ & $0$ & $0.55843606$ & $1.12\,\mathrm{s}$ \\
+Step~2 & $[5/9,\; 11169/20000]$ & $10^7$ & $3{,}276$ & $6/7$;\; $63,63$;\; $101$ & $0$ & $0.55749286$ & $1.11\,\mathrm{s}$ \\
+Step~3 & $[557/1000,\; 1115/2000]$ & $2\!\cdot\!10^7$ & $4{,}300$ & $6/7$;\; $63,63$;\; $108$ & $1{,}295{,}599$ & $0.55746680$ & $1.14\,\mathrm{s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Zero-Index-Table Pure-\texorpdfstring{$S_7$}{S\_7} Hostile Audit}\label{subsec:hostile}
+
+To eliminate any possibility of bugs in the precomputed $7$-vertex flag-algebra index
+tables (\texttt{k4\_n7\_tables.bin}, $1.1\,\mathrm{GB}$), we wrote a completely
+independent auditor (\texttt{hostile\_audit\_n7.cpp}) performing two zero-trust checks:
+\begin{enumerate}[label=\textbf{Audit \Alph*.},leftmargin=*]
+  \item \emph{Catalog completeness and canonical bijection:} Re-enumerates $\cM_4$ ($4$),
+        $\cM_5$ ($23$), and $\cM_6$ ($964$) from scratch by brute-force permutation
+        canonicalization and verifies exact match; confirms all $1{,}295{,}600$ bitmasks
+        in $\cM_7$ are strictly sorted and $100\%$ $\Kfour$-free; brute-forces all
+        $964 \times 2^{15} = 31{,}588{,}352$ one-vertex extensions of $\cM_6$ using
+        race-free per-thread bitsets, verifying that every $\Kfour$-free $7$-graph maps
+        into $\cM_7$ and every model in $\cM_7$ is hit ($0$ missing, $0$ unhit); and
+        confirms full $5{,}040$-permutation $S_7$-orbit uniqueness on $500/500$ random
+        models.
+  \item \emph{Pure $S_7 = 5{,}040$-permutation certificate evaluation (zero index tables):}
+        Reads \emph{only} the raw $35$-bit masks $m_7[h]$ and the integer certificate
+        \texttt{step$k$\_exact.bin} (never reading \texttt{del6}, \texttt{A\_s1},
+        \texttt{pack\_s3}, \texttt{pack\_s5}, \texttt{DS4}, \texttt{flatF5},
+        \texttt{degF5}, \texttt{pack\_var4}, or automorphism tables). Directly evaluates
+        \eqref{eq:master_lhs} in exact \texttt{\_\_int128} by averaging over all
+        $7! = 5{,}040$ permutations on all step argmax models, $h = 0$, all models in the
+        support of the $6$ $n=7$-projected $5/9$ litmus constructions, and $200$ random
+        models ($329$ models per step). When supplied with the fast evaluator's dump
+        (\texttt{--fast-dump}), the auditor explicitly asserts bit-for-bit exact
+        \texttt{\_\_int128} equality on all $329/329$ sampled models per step
+        ($987/987$ exact assertions across Steps~1--3, $0$ mismatches), reproducing:
+        \begin{itemize}
+          \item Step~1 ($h = 0$): $55843612995987 / 100000000000000$;
+          \item Step~2 ($h = 0$): $668991487934407471 / 1200000000000000000$;
+          \item Step~3 ($h = 1{,}295{,}599$, mask $34358689792$, $15$ edges):
+                \[
+                  624362834107994791 / 1120000000000000000.
+                \]
+        \end{itemize}
+        Furthermore, \texttt{hostile\_audit\_n7.cpp} builds all $6$ density-$5/9$
+        constructions directly from exact integer part weights (denominators
+        $W^7 \in \{3^7, 6^7, 12^7, 30^7, 9^7, 18^7\}$), checks exact $5/9$ edge density
+        in integer arithmetic, adds back the exact nonnegative shift
+        $(\rho_{\mathrm{lo}} - 5/9)\sum_f z_{\mathrm{lo},f}\flat_f(H)$ when
+        $\rho_{\mathrm{lo}} > 5/9$, and enforces $\EE_{\mathrm{exact}}[L|_{5/9}] \ge 5/9$
+        in exact signed $256$-bit integer arithmetic via unconditional
+        (\texttt{-DNDEBUG}-immune) runtime checks with \emph{zero} floating-point
+        weights and \emph{zero} tolerances across all $6 \times 3 = 18$ step-construction
+        pairs (on Step~3, $\EE[L|_{5/9}] \in [0.55746680, 0.55747167]$).
+\end{enumerate}
+
+\subsection{Standalone Lean~4.35.0 Formalization}\label{subsec:lean}
+
+The file \texttt{lean/TuranTetrahedron2026.lean} compiles cleanly in $\approx 3\,\mathrm{s}$
+under core Lean~4.35.0 (\texttt{lean -j 2}) with zero Mathlib, zero external packages,
+zero warnings, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and zero
+\texttt{Classical.choice}. Table~\ref{tab:lean} inventories all $32$ public theorems and
+their audited axiom dependencies (reproduced automatically by \texttt{lean/verify\_lean.sh}).
+
+\begin{table}[htbp]
+\centering
+\caption{Inventory of the $32$ standalone Lean~4.35.0 theorems in \texttt{TuranTetrahedron2026.lean}.}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Part & Theorems & Count & Zero-Axiom & Formally Certified Content \\
+\midrule
+Part~1 & \texttt{T1}--\texttt{T5} & $5$ & $2$ & $T_3$ symmetry, $\Kfour$-freeness ($81$ tuples), $5/9$ density, regularity, SOS $\Var$ \\
+Part~2 & \texttt{T6}--\texttt{T12} & $7$ & $1$ & $B_6$ symmetry, $\Kfour$-freeness ($1296$ tuples), $5/9$, $T_3 \neq B_6$, $9$-sq.\ $\Var$ \\
+Part~3 & \texttt{T13}--\texttt{T15} & $3$ & $2$ & Universal cloning, induced subgraphs, universal Fon-der-Flaass theorem \\
+Part~4 & \texttt{T16}--\texttt{T22} & $9$ & $1$ & Bilinear Gram SOS, $\DS$/$\cF_5^1$/$\Var$/simplex soundness lemmas, Picard/dichotomy \\
+Part~5 & \texttt{T23}--\texttt{T30} & $8$ & $7$ & Exact rational bounds vs.\ \cite{Razborov2010,Baber2012,Jeong2026,LidickyVolec2026}, $S_7$ denoms \\
+\midrule
+\textbf{Total} & \texttt{T1}--\texttt{T30} & $\mathbf{32}$ & $\mathbf{13}$ & \textbf{All $32 \subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$; $0$ \texttt{Classical.choice}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As detailed in Section~\ref{subsec:scope}, Lean formally verifies the finite
+constructions, universal preservation properties, algebraic soundness lemmas (with
+stationarity in \texttt{T17}, scalar variational positivity in \texttt{T18}, expectation
+signs in \texttt{T19}, and step implications for a scaled integer variable in
+\texttt{T29} supplied as explicit hypotheses), and exact rational comparisons in
+Table~\ref{tab:lean}. The real-limit flag-algebra arguments live in
+Sections~\ref{sec:weapons}--\ref{sec:chain}, while all four finite-model exact integer
+verifications are executed by the zero-float tools in \texttt{verifier/} (pure Python
+\texttt{int} over the C++-generated $964$-model table for Step~0, and $128$-bit integer
+C++ over all $1{,}295{,}600$ models for Steps~1--3, with Steps~1--3 cross-audited on
+$329$ sampled models per step by the independent pure-$S_7$ auditor).
+
+\section{Concluding Remarks}\label{sec:conclusion}
+
+Combining four- and five-vertex degree stationarity ($\DS$ of exact rank $5$, and
+$\cF_5^1$), four second-order blowup variational PSD cones ($\Var^{\tau_4}$),
+deterministic interval dichotomy, and a diagonal-orbit-shielded hybrid subspace-PSD plus
+full-spectrum rank-$1$ solver establishes the sharpest upper bound on Tur\'an's
+tetrahedron problem with a publicly available exact-rational certificate known to us as
+of December~1, 2026:
+$\pi(\Kfour) \le \frac{624362834107994791}{1120000000000000000} < 0.557467$, closing
+more than $14.424\%$ of the remaining gap of Jeong et al.~\cite{Jeong2026} and more than
+$2.806\%$ ($\approx 2.81\%$) of the gap of Lidick\'y and Volec \cite{LidickyVolec2026}
+(while noting the unpublished $0.55733$ private communication \cite{Fujisawa2025}).
+
+Exploratory primal diagnostics (\texttt{probe\us primal\us weapons.cpp}, run on an
+archived converged primal distribution not bundled with the dual certificates) suggest
+two natural directions for further improvement at $n = 7$ before confronting the massive
+combinatorial growth of $n = 8$: (i)~incorporating the $15 \times 15$ second-order
+blowup cone $\Var^{\tau_2,\mathrm{ext1}}$ on $2$-vertex templates (where the
+exploratory probe observed a $-2.91 \times 10^{-6}$ negative eigenvalue), and
+(ii)~further narrowing the dichotomy interval via sharper $s=5$ tail-eigenvector
+enrichment. Full source code, all four compressed exact integer certificates
+(\texttt{verifier/certs/step0\us exact.bin.xz} through
+\texttt{step3\us exact.bin.xz}), standalone Lean~4 proofs,
+and automated verification scripts accompany this manuscript.
+
+\bibliographystyle{amsplain}
+\bibliography{paper}
+
+\end{document}

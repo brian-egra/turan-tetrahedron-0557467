@@ -1,0 +1,100 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{Baber2012}
+Rahil Baber, \emph{Tur{\'a}n densities of hypercubes},
+  \texttt{arXiv:1201.3587}, 2012, See also Ph.D. thesis, University College
+  London, 2011.
+
+\bibitem{Bitterlemma2026}
+{bitterlemma}, \emph{{erdos-500}: Flag-algebra upper bound $0.561465$ for
+  {E}rd{\H{o}}s {P}roblem \#500}, Public software repository
+  (\texttt{github.com/bitterlemma/erdos-500}), 2026.
+
+\bibitem{Borchers1999}
+Brian Borchers, \emph{{CSDP}, a {C} library for semidefinite programming},
+  Optimization Methods and Software \textbf{11} (1999), no.~1--4, 613--623.
+
+\bibitem{Brown1983}
+W.~G. Brown, \emph{On an open problem of {P}aul {T}ur{\'a}n concerning
+  $3$-graphs}, Studies in Pure Mathematics, Birkh{\"a}user, Basel, 1983,
+  pp.~91--93.
+
+\bibitem{ChungLu1999}
+Fan Chung and Linyuan Lu, \emph{An upper bound for the {T}ur{\'a}n number
+  $t_3(n,4)$}, Journal of Combinatorial Theory, Series A \textbf{87} (1999),
+  no.~2, 381--389.
+
+\bibitem{deCaen1988}
+D.~de~Caen, \emph{On upper bounds for $3$-graphs without tetrahedra},
+  Congressus Numerantium \textbf{62} (1988), 193--202.
+
+\bibitem{Erdos1981}
+Paul Erd{\H{o}}s, \emph{On the combinatorial problems which {I} would most like
+  to see solved}, Combinatorica \textbf{1} (1981), no.~1, 25--42.
+
+\bibitem{FonDerFlaass1988}
+D.~G. Fon-der Flaass, \emph{A method for constructing $(3,4)$-graphs},
+  Matematicheskie Zametki \textbf{44} (1988), no.~4, 546--550, English transl.
+  in Math. Notes 44 (1988), 781--783.
+
+\bibitem{Fujisawa2025}
+Katsuki Fujisawa, Aldo Kiem, Sebastian Pokutta, and Christoph Spiegel,
+  \emph{Private communication on $\pi({K}_4^{(3)}) \le 0.55733$}, 2025, Cited
+  in Table~2 and Ref.~30 of Lidick{\'y} and Volec (\texttt{arXiv:2610.33850});
+  no publicly released certificate available as of December~1, 2026.
+
+\bibitem{Jeong2026}
+Gyeongwon Jeong, Seonghun Park, Seonghyuk Im, Joonkyung Lee, and Hongseok Yang,
+  \emph{A new upper bound for the {T}ur{\'a}n density of the tetrahedron},
+  \texttt{arXiv:2609.27495v2}, October 2026, Version~1 posted September 23,
+  2026; version~2 posted October 2, 2026.
+
+\bibitem{KatonaNemetzSimonovits1964}
+Gyula Katona, Tibor Nemetz, and Mikl{\'o}s Simonovits, \emph{On a problem of
+  {T}ur{\'a}n in the theory of graphs}, Matematikai Lapok \textbf{15} (1964),
+  228--238.
+
+\bibitem{Keevash2011}
+Peter Keevash, \emph{Hypergraph {T}ur{\'a}n problems}, Surveys in Combinatorics
+  2011, London Mathematical Society Lecture Note Series, vol. 392, Cambridge
+  University Press, 2011, pp.~83--139.
+
+\bibitem{Kostochka1982}
+A.~V. Kostochka, \emph{A class of constructions for {T}ur{\'a}n's
+  $(3,4)$-problem}, Combinatorica \textbf{2} (1982), no.~2, 187--192.
+
+\bibitem{LidickyVolec2026}
+Bernard Lidick{\'y} and Jan Volec, \emph{Solving large {SDP}s from flag algebra
+  problems}, \texttt{arXiv:2610.33850}, October 2026, Table~2 reports
+  $\pi(K_4^{(3)}) \le 0.557522$ with interval-arithmetic verification files at
+  \texttt{honza.ucw.cz/proj/lpsdp/}.
+
+\bibitem{Razborov2007}
+Alexander~A. Razborov, \emph{Flag algebras}, The Journal of Symbolic Logic
+  \textbf{72} (2007), no.~4, 1239--1282.
+
+\bibitem{Razborov2010}
+\bysame, \emph{On $3$-hypergraphs with forbidden $4$-vertex configurations},
+  SIAM Journal on Discrete Mathematics \textbf{24} (2010), no.~3, 946--963.
+
+\bibitem{Sidorenko1982}
+A.~F. Sidorenko, \emph{The method of quadratic forms in a combinatorial problem
+  of {T}ur{\'a}n}, Vestnik Moskov. Univ. Ser. I Mat. Mekh. (1982), no.~1, 3--6.
+
+\bibitem{Turan1941}
+P{\'a}l Tur{\'a}n, \emph{Egy gr{\'a}felm{\'e}leti
+  sz{\'e}ls{\H{o}}{\'e}rt{\'e}kfeladatr{\'o}l}, Matematikai {\'e}s Fizikai
+  Lapok \textbf{48} (1941), 436--452.
+
+\bibitem{Turan1961}
+\bysame, \emph{Research problems}, Magyar Tud. Akad. Mat. Kutat{\'o} Int.
+  K{\"o}zl. \textbf{6} (1961), 417--423.
+
+\end{thebibliography}
